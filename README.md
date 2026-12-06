@@ -3,6 +3,27 @@
 《来自星星的弦乐》Kororu in-house 配音工具，当前交付 **M0 + 可运行 M1**。
 角色正式音色未建立；所有示例均标为 **Temporary Voice**，英文技术测试文本不属于剧本。
 
+## 音频侧 Principled Voice（反推 / 曲线 / 控制 token / 严格字时序）
+
+`src/principled_voice/audio/` 提供录音 → 参数 → 渲染/控制的完整音频实现，见
+[docs/AUDIO_INVERSE.md](docs/AUDIO_INVERSE.md)：
+
+* **反推**参考录音的 Principled Voice（音高/音域/颤音/能量/动态/亮度/共振峰/气声 + 音色向量）
+* **逆烘焙** Pitch/DYN/BRE/VIB 自动化曲线并量化成 `pct/pcr/dvl/bre/vbc/avb` token
+* **控制 token** 短语：acting + Principled Voice + 自动化曲线 + **严格字时序** `mrd/mjv`
+  （只接受严格桶值，解析可逆，可直接拼进任意 AR TTS prompt）
+* **严格字时序**：总时长 = 字数 × ms/字，`apply_to_moras()` 精确设置逐 mora 时长
+* **角色模型**：音色 embedding 向量存 `characters/<id>.json` + 余弦 `embeddings.npz` 索引
+* **WORLD 渲染**：按参数重渲染一条 take（保音高、可审计）
+
+```bash
+uv sync --locked --extra audio        # pyworld（librosa/soundfile 已在主依赖）
+uv run --locked pv-audio inspect ref.wav --text "こんにちは" --json out.json
+uv run --locked pv-audio render ref.wav out.wav --pitch 2 --breath 0.4
+uv run --locked pv-audio tokens ref.wav --text "こんにちは"
+uv run --locked pv-audio characters --root characters add Aki ref.wav
+```
+
 ## 已有功能
 
 - 真实神经语音：冻结 Kokoro，24kHz WAV；CPU、Apple Metal 均已实际运行。

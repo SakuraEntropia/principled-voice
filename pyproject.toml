@@ -18,9 +18,11 @@ dependencies = [
 dev = ["pytest>=8,<10", "ruff>=0.12"]
 kv = ["parler-tts @ git+https://github.com/huggingface/parler-tts.git@d108732cd57788ec86bc857d99a6cabd66663d68"]
 evaluation = ["faster-whisper==1.2.1"]
+audio = ["pyworld>=0.3.5,<0.4"]
 
 [project.scripts]
 pv = "principled_voice.cli:main"
+pv-audio = "principled_voice.audio.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
