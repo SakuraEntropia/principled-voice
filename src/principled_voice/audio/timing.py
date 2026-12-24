@@ -81,7 +81,15 @@ def count_moras(text: str) -> int:
 
 def plan_for_clip(text: str, mora_count: int, timing: dict | None = None,
                   *, seed: int | None = None) -> TimingPlan:
-    spec = {**DEFAULT_TIMING, **(timing or {})}
+    """Build a plan from timing settings or ``ControlTokens.to_timing()``.
+
+    The planner's explicit ``jitter`` key takes precedence over the control-token
+    alias ``mora_jitter`` when both are supplied.
+    """
+    timing = timing or {}
+    spec = {**DEFAULT_TIMING, **timing}
+    if "jitter" not in timing and "mora_jitter" in timing:
+        spec["jitter"] = timing["mora_jitter"]
     plan = TimingPlan.for_text(text or "あ" * max(1, mora_count),
                                mora_ms=float(spec.get("mora_ms", 150.0)),
                                jitter=float(spec.get("jitter", 0.05)),
